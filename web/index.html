@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>灵犀 · 体育课堂姿态分析 V4.0</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 顶部栏：系统名 + 设备状态 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
+          <circle cx="16" cy="7.5" r="3.4" fill="currentColor"/>
+          <path d="M16 12v7.5M16 15.5l-6 4M16 15.5l6 4M16 19.5l-4.6 7M16 19.5l4.6 7"
+                stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M3 24.5c2.6 0 3.2-6 5.8-6s3.2 6 5.8 6" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" opacity=".45"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>灵犀 · 体育课堂姿态分析 <span class="ver">V4.0</span></h1>
+        <p>本地离线运行 · 多人姿态追踪 · 四维评分</p>
+      </div>
+    </div>
+    <button type="button" class="health" id="healthBadge" data-action="refresh-health"
+            title="点击刷新设备状态">
+      <span class="health-dot" id="healthDot" aria-hidden="true"></span>
+      <span class="health-text">
+        <strong id="healthDevice">检测设备中…</strong>
+        <span id="healthGpu">正在读取后端状态</span>
+      </span>
+      <span class="health-refresh" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <path d="M21 3v6h-6"/>
+        </svg>
+      </span>
+    </button>
+  </header>
+
+  <div class="layout">
+    <!-- 左侧栏：上传 + 模板库 -->
+    <aside class="sidebar">
+      <section class="card upload-card">
+        <header class="card-head">
+          <h2>上传视频</h2>
+          <div class="seg" role="group" aria-label="上传类型">
+            <button type="button" class="seg-btn is-active" data-action="set-mode"
+                    data-mode="analyze" aria-pressed="true">学生分析</button>
+            <button type="button" class="seg-btn" data-action="set-mode"
+                    data-mode="template" aria-pressed="false">教师模板</button>
+          </div>
+        </header>
+
+        <div class="dropzone" id="dropzone" data-action="pick-file" role="button" tabindex="0"
+             aria-label="点击或拖拽上传视频">
+          <span class="dz-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4"/>
+              <path d="M7 9l5-5 5 5"/>
+              <path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/>
+            </svg>
+          </span>
+          <p class="dz-title">拖拽视频到此处，或<span class="link">点击选择</span></p>
+          <p class="dz-hint">支持 MP4 / MOV / AVI / MKV / WEBM</p>
+        </div>
+        <input type="file" id="fileInput" accept="video/*,.mp4,.mov,.m4v,.avi,.mkv,.webm" hidden>
+
+        <div class="file-row" id="fileRow" hidden>
+          <span class="file-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+              <path d="M10 9.5l5 2.5-5 2.5z"/>
+            </svg>
+          </span>
+          <span class="file-meta">
+            <strong id="fileName">—</strong>
+            <span id="fileSize">—</span>
+          </span>
+          <button type="button" class="icon-btn icon-btn--danger" data-action="clear-file"
+                  title="移除已选文件" aria-label="移除已选文件">✕</button>
+        </div>
+
+        <div class="field" id="templateSelectWrap">
+          <label for="templateSelect">对比模板</label>
+          <select id="templateSelect">
+            <option value="">自评模式（不选模板）</option>
+          </select>
+          <p class="field-hint">不选择模板时，仅输出质量指标，不给出分数。</p>
+        </div>
+
+        <div class="field" id="templateNameWrap" hidden>
+          <label for="templateName">模板名称（可选）</label>
+          <input id="templateName" type="text" maxlength="60" placeholder="例如：教师示范-广播体操"
+                 autocomplete="off">
+          <p class="field-hint">从教师示范视频中提取动作序列、分段与节拍。</p>
+        </div>
+
+        <div class="upload-progress" id="uploadProgressWrap" hidden>
+          <div class="progress"><div class="progress-bar" id="uploadProgressBar"></div></div>
+          <span class="progress-num" id="uploadProgressText">0%</span>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="uploadBtn" data-action="upload" disabled>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4M7 9l5-5 5 5"/>
+            <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+          </svg>
+          开始上传
+        </button>
+        <p class="upload-note" id="uploadNote">请先选择一段视频。</p>
+      </section>
+
+      <section class="card templates-card">
+        <header class="card-head">
+          <h2>模板库 <span class="count" id="templateCount"></span></h2>
+          <button type="button" class="icon-btn" data-action="refresh-templates"
+                  title="刷新模板库" aria-label="刷新模板库">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 3v6h-6"/>
+            </svg>
+          </button>
+        </header>
+        <div id="templateList" class="template-list"></div>
+      </section>
+    </aside>
+
+    <!-- 主区：进度 + 结果 -->
+    <main class="content">
+      <div class="notices" id="notices" aria-live="polite"></div>
+
+      <section class="card job-card">
+        <header class="card-head">
+          <h2>分析进度</h2>
+          <span class="job-kind" id="jobKind" hidden></span>
+        </header>
+        <div id="jobBody"></div>
+      </section>
+
+      <section class="card result-card">
+        <header class="card-head">
+          <h2>分析结果</h2>
+          <div class="head-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="exportBtn"
+                    data-action="export-csv" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4v12M7 11l5 5 5-5"/>
+                <path d="M4 20h16"/>
+              </svg>
+              导出 CSV
+            </button>
+          </div>
+        </header>
+        <div id="resultBody"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Python / local environments
+.venv/
+.tmp/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Runtime data, private classroom media, and logs
+/data/
+/sample/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.m4v
+*.log
+pytest-cache-files-*/
+
+# Separate local working copy, not part of this repository
+/Lingxi/
+
+# Local editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
